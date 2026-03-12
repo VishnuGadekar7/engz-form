@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Energize — Application for Employment</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --green: #1a6b4a;
+    --green-light: #2d8f63;
+    --green-pale: #e8f5ee;
+    --green-mid: #c2e0ce;
+    --ink: #0f1f17;
+    --muted: #5a7367;
+    --border: #ccddd5;
+    --bg: #f4faf7;
+    --white: #ffffff;
+    --error: #c0392b;
+    --shadow: 0 4px 24px rgba(26,107,74,0.10);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--white);
+    border-bottom: 2px solid var(--green-mid);
+    padding: 20px 40px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 12px rgba(26,107,74,0.08);
+  }
+
+  .logo-mark {
+    width: 44px; height: 44px;
+    background: var(--green);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .logo-mark svg { width: 26px; height: 26px; }
+
+  .brand h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.5rem;
+    color: var(--green);
+    letter-spacing: -0.5px;
+  }
+
+  .brand p {
+    font-size: 0.72rem;
+    color: var(--muted);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-top: 1px;
+  }
+
+  .header-right {
+    margin-left: auto;
+    text-align: right;
+    font-size: 0.78rem;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  /* ── PROGRESS ── */
+  .progress-wrap {
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    padding: 0 40px;
+    overflow-x: auto;
+  }
+
+  .progress-steps {
+    display: flex;
+    gap: 0;
+    min-width: max-content;
+  }
+
+  .step-tab {
+    padding: 14px 22px;
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--muted);
+    border-bottom: 3px solid transparent;
+    cursor: default;
+    transition: all 0.2s;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .step-tab .num {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: var(--border);
+    color: var(--muted);
+    font-size: 0.7rem;
+    font-weight: 600;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+  }
+
+  .step-tab.active {
+    color: var(--green);
+    border-bottom-color: var(--green);
+  }
+
+  .step-tab.active .num {
+    background: var(--green);
+    color: white;
+  }
+
+  .step-tab.done .num {
+    background: var(--green-light);
+    color: white;
+  }
+
+  .step-tab.done { color: var(--green-light); }
+
+  /* ── MAIN LAYOUT ── */
+  main {
+    max-width: 860px;
+    margin: 40px auto;
+    padding: 0 20px 80px;
+  }
+
+  .section-card {
+    background: var(--white);
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    overflow: hidden;
+    display: none;
+    animation: fadeUp 0.35s ease;
+  }
+
+  .section-card.active { display: block; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .card-header {
+    background: linear-gradient(135deg, var(--green) 0%, var(--green-light) 100%);
+    padding: 28px 36px;
+    color: white;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .card-header-icon {
+    width: 48px; height: 48px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.4rem;
+    flex-shrink: 0;
+  }
+
+  .card-header h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.35rem;
+    font-weight: 400;
+    letter-spacing: -0.3px;
+  }
+
+  .card-header p {
+    font-size: 0.8rem;
+    opacity: 0.8;
+    margin-top: 3px;
+  }
+
+  .card-body { padding: 32px 36px; }
+
+  /* ── FORM ELEMENTS ── */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+  .grid-4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 20px; }
+  .full { grid-column: 1 / -1; }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+  }
+
+  label .req { color: var(--green); margin-left: 2px; }
+
+  input[type="text"],
+  input[type="email"],
+  input[type="tel"],
+  input[type="date"],
+  input[type="number"],
+  select,
+  textarea {
+    width: 100%;
+    padding: 11px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    color: var(--ink);
+    background: var(--white);
+    transition: border-color 0.2s, box-shadow 0.2s;
+    outline: none;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--green);
+    box-shadow: 0 0 0 3px rgba(26,107,74,0.1);
+  }
+
+  textarea { resize: vertical; min-height: 80px; }
+
+  select {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%235a7367' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    padding-right: 36px;
+    cursor: pointer;
+  }
+
+  .radio-group, .check-group {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding-top: 4px;
+  }
+
+  .radio-item, .check-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.88rem;
+    cursor: pointer;
+  }
+
+  .radio-item input, .check-item input {
+    width: 16px; height: 16px;
+    accent-color: var(--green);
+    cursor: pointer;
+  }
+
+  /* ── SECTION DIVIDERS ── */
+  .subsection {
+    margin-top: 28px;
+    padding-top: 24px;
+    border-top: 1px dashed var(--border);
+  }
+
+  .subsection-title {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--green);
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .subsection-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--green-mid);
+  }
+
+  /* ── REPEATABLE ROWS ── */
+  .repeat-row {
+    background: var(--green-pale);
+    border: 1px solid var(--green-mid);
+    border-radius: 10px;
+    padding: 18px 20px;
+    margin-bottom: 12px;
+    position: relative;
+  }
+
+  .repeat-row .remove-btn {
+    position: absolute;
+    top: 12px; right: 14px;
+    background: none;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 1.1rem;
+    line-height: 1;
+    padding: 2px 6px;
+    border-radius: 4px;
+    transition: color 0.2s, background 0.2s;
+  }
+
+  .repeat-row .remove-btn:hover { color: var(--error); background: #fde8e8; }
+
+  .add-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 18px;
+    background: var(--green-pale);
+    color: var(--green);
+    border: 1.5px dashed var(--green-mid);
+    border-radius: 8px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 8px;
+    transition: all 0.2s;
+  }
+
+  .add-btn:hover { background: var(--green-mid); border-style: solid; }
+
+  /* ── SALARY TABLE ── */
+  .salary-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px 28px;
+  }
+
+  .salary-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 12px;
+    background: var(--green-pale);
+    border-radius: 8px;
+  }
+
+  .salary-item label {
+    min-width: 120px;
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: 0.83rem;
+    font-weight: 500;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+
+  .salary-item input {
+    flex: 1;
+    padding: 7px 10px;
+    font-size: 0.85rem;
+  }
+
+  /* ── PHOTO UPLOAD ── */
+  .photo-upload {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 16px;
+    background: var(--green-pale);
+    border-radius: 10px;
+    border: 1.5px dashed var(--green-mid);
+  }
+
+  .photo-preview {
+    width: 90px; height: 110px;
+    background: var(--border);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--muted);
+    font-size: 2rem;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  .photo-preview img { width: 100%; height: 100%; object-fit: cover; }
+
+  .photo-upload-info h4 { font-size: 0.88rem; color: var(--ink); margin-bottom: 4px; }
+  .photo-upload-info p { font-size: 0.75rem; color: var(--muted); margin-bottom: 10px; }
+
+  .upload-btn {
+    padding: 8px 16px;
+    background: var(--green);
+    color: white;
+    border: none;
+    border-radius: 7px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  /* ── NAVIGATION BUTTONS ── */
+  .nav-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 32px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+  }
+
+  .btn-prev {
+    padding: 12px 28px;
+    background: var(--white);
+    color: var(--muted);
+    border: 1.5px solid var(--border);
+    border-radius: 9px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex; align-items: center; gap: 6px;
+  }
+
+  .btn-prev:hover { border-color: var(--green); color: var(--green); }
+
+  .btn-next {
+    padding: 12px 32px;
+    background: var(--green);
+    color: white;
+    border: none;
+    border-radius: 9px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex; align-items: center; gap: 6px;
+    box-shadow: 0 4px 14px rgba(26,107,74,0.3);
+  }
+
+  .btn-next:hover { background: var(--green-light); transform: translateY(-1px); }
+
+  .btn-submit {
+    padding: 14px 40px;
+    background: linear-gradient(135deg, var(--green), var(--green-light));
+    color: white;
+    border: none;
+    border-radius: 9px;
+    font-family: 'DM Serif Display', serif;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 4px 20px rgba(26,107,74,0.35);
+    letter-spacing: 0.3px;
+  }
+
+  .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(26,107,74,0.4); }
+
+  /* ── SUCCESS ── */
+  .success-screen {
+    display: none;
+    text-align: center;
+    padding: 60px 40px;
+    background: var(--white);
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+  }
+
+  .success-screen.active { display: block; animation: fadeUp 0.4s ease; }
+
+  .success-icon {
+    width: 80px; height: 80px;
+    background: linear-gradient(135deg, var(--green), var(--green-light));
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 24px;
+    font-size: 2rem;
+  }
+
+  .success-screen h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2rem;
+    color: var(--green);
+    margin-bottom: 10px;
+  }
+
+  .success-screen p { color: var(--muted); font-size: 0.95rem; line-height: 1.7; }
+
+  /* ── HINT TEXT ── */
+  .hint { font-size: 0.74rem; color: var(--muted); margin-top: 2px; font-style: italic; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 640px) {
+    header { padding: 14px 20px; }
+    .card-body { padding: 22px 20px; }
+    .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    .salary-grid { grid-template-columns: 1fr; }
+    .progress-wrap { padding: 0 12px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo-mark">
+    <svg viewBox="0 0 26 26" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M13 3L4 14h8l-2 9 11-13h-8l2-9z" fill="white" stroke="white" stroke-width="0.5" stroke-linejoin="round"/>
+    </svg>
+  </div>
+  <div class="brand">
+    <h1>ENERGIZE</h1>
+    <p>Serving for Better Life</p>
+  </div>
+  <div class="header-right">
+    <strong>Application for Employment</strong><br>
+    REF: HR / <span id="ref-id">—</span>
+  </div>
+</header>
+
+<!-- PROGRESS -->
+<div class="progress-wrap">
+  <div class="progress-steps">
+    <div class="step-tab active" id="tab-1"><span class="num">1</span> Personal Data</div>
+    <div class="step-tab" id="tab-2"><span class="num">2</span> Education</div>
+    <div class="step-tab" id="tab-3"><span class="num">3</span> Employment</div>
+    <div class="step-tab" id="tab-4"><span class="num">4</span> Compensation</div>
+    <div class="step-tab" id="tab-5"><span class="num">5</span> References</div>
+  </div>
+</div>
+
+<main>
+<form id="app-form" action="https://api.web3forms.com/submit" method="POST">
+  <!-- Web3Forms access key — replace with your actual key from web3forms.com -->
+  <input type="hidden" name="access_key" value="aabbeb97-7be4-4967-bfc1-d9e2b8d563f3">
+  <input type="hidden" name="subject" value="New Employment Application — Energize">
+  <input type="hidden" name="from_name" value="Energize HR Portal">
+  <input type="hidden" name="redirect" value="">
+  <input type="hidden" name="botcheck" value="" style="display:none">
+
+  <!-- ════════════════════════════════════
+       STEP 1 — PERSONAL DATA
+  ════════════════════════════════════ -->
+  <div class="section-card active" id="step-1">
+    <div class="card-header">
+      <div class="card-header-icon">👤</div>
+      <div>
+        <h2>Personal Information</h2>
+        <p>Basic details about the applicant</p>
+      </div>
+    </div>
+    <div class="card-body">
+
+      <!-- Photo + Position -->
+      <div class="grid-2" style="margin-bottom:20px;">
+        <div class="field">
+          <label>Position Applied For <span class="req">*</span></label>
+          <input type="text" name="Position" placeholder="e.g. Sales Executive" required>
+        </div>
+        <div class="field">
+          <label>Source / How did you hear?</label>
+          <select name="Source">
+            <option value="">Select source…</option>
+            <option>Job Portal (Naukri / Indeed)</option>
+            <option>LinkedIn</option>
+            <option>Employee Referral</option>
+            <option>Company Website</option>
+            <option>Newspaper / Print Ad</option>
+            <option>Walk-in</option>
+            <option>Other</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Photo upload -->
+      <div class="field" style="margin-bottom:24px;">
+        <label>Passport Size Photograph</label>
+        <div class="photo-upload">
+          <div class="photo-preview" id="photo-preview">📷</div>
+          <div class="photo-upload-info">
+            <h4>Upload your photograph</h4>
+            <p>JPG or PNG, passport size (35×45mm). Max 2MB.</p>
+            <button type="button" class="upload-btn" onclick="document.getElementById('photo-file').click()">Choose Photo</button>
+            <input type="file" id="photo-file" name="Photograph" accept="image/*" style="display:none" onchange="previewPhoto(event)">
+          </div>
+        </div>
+      </div>
+
+      <!-- Full Name -->
+      <div class="subsection-title">Full Name</div>
+      <div class="grid-3">
+        <div class="field">
+          <label>Surname <span class="req">*</span></label>
+          <input type="text" name="Surname" placeholder="Sharma" required>
+        </div>
+        <div class="field">
+          <label>First Name <span class="req">*</span></label>
+          <input type="text" name="First Name" placeholder="Rahul" required>
+        </div>
+        <div class="field">
+          <label>Middle Name</label>
+          <input type="text" name="Middle Name" placeholder="Kumar">
+        </div>
+      </div>
+
+      <!-- Contact -->
+      <div class="subsection">
+        <div class="subsection-title">Contact Details</div>
+        <div class="grid-2">
+          <div class="field full">
+            <label>Address for Communication <span class="req">*</span></label>
+            <textarea name="Communication Address" rows="3" placeholder="Flat No., Street, Area, City, State – PIN" required></textarea>
+          </div>
+          <div class="field full">
+            <label>Permanent Address</label>
+            <textarea name="Permanent Address" rows="3" placeholder="If different from above"></textarea>
+          </div>
+          <div class="field">
+            <label>Residential Phone</label>
+            <input type="tel" name="Phone Residential" placeholder="022-XXXXXXXX">
+          </div>
+          <div class="field">
+            <label>Office Phone</label>
+            <input type="tel" name="Phone Office" placeholder="022-XXXXXXXX">
+          </div>
+          <div class="field">
+            <label>Cell / Mobile <span class="req">*</span></label>
+            <input type="tel" name="Mobile" placeholder="+91 XXXXX XXXXX" required>
+          </div>
+          <div class="field">
+            <label>Email Address <span class="req">*</span></label>
+            <input type="email" name="email" placeholder="rahul@email.com" required>
+          </div>
+        </div>
+      </div>
+
+      <!-- Identity -->
+      <div class="subsection">
+        <div class="subsection-title">Identity & Documents</div>
+        <div class="grid-2">
+          <div class="field">
+            <label>Aadhaar Number</label>
+            <input type="text" name="Aadhaar No" placeholder="XXXX XXXX XXXX" maxlength="14">
+          </div>
+          <div class="field">
+            <label>PAN Number</label>
+            <input type="text" name="PAN No" placeholder="ABCDE1234F" maxlength="10" style="text-transform:uppercase">
+          </div>
+        </div>
+      </div>
+
+      <!-- Personal Details -->
+      <div class="subsection">
+        <div class="subsection-title">Personal Details</div>
+        <div class="grid-4">
+          <div class="field">
+            <label>Date of Birth <span class="req">*</span></label>
+            <input type="date" name="Date of Birth" required>
+          </div>
+          <div class="field">
+            <label>Place of Birth</label>
+            <input type="text" name="Place of Birth" placeholder="Mumbai">
+          </div>
+          <div class="field">
+            <label>Nationality</label>
+            <input type="text" name="Nationality" value="Indian">
+          </div>
+          <div class="field">
+            <label>Marital Status</label>
+            <select name="Marital Status">
+              <option value="">Select…</option>
+              <option>Single</option>
+              <option>Married</option>
+              <option>Divorced</option>
+              <option>Widowed</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Number of Children</label>
+            <input type="number" name="Number of Children" min="0" placeholder="0">
+          </div>
+          <div class="field">
+            <label>Age of Children</label>
+            <input type="text" name="Age of Children" placeholder="e.g. 3, 7">
+          </div>
+          <div class="field">
+            <label>Blood Group</label>
+            <select name="Blood Group">
+              <option value="">Select…</option>
+              <option>A+</option><option>A-</option>
+              <option>B+</option><option>B-</option>
+              <option>O+</option><option>O-</option>
+              <option>AB+</option><option>AB-</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Height (cm)</label>
+            <input type="number" name="Height" placeholder="170">
+          </div>
+        </div>
+        <div class="grid-3" style="margin-top:16px;">
+          <div class="field">
+            <label>Weight (kg)</label>
+            <input type="number" name="Weight" placeholder="65">
+          </div>
+          <div class="field">
+            <label>Identification Mark</label>
+            <input type="text" name="Identification Mark" placeholder="Mole on left cheek">
+          </div>
+        </div>
+      </div>
+
+      <!-- Family -->
+      <div class="subsection">
+        <div class="subsection-title">Family Details</div>
+        <div class="grid-2">
+          <div class="field">
+            <label>Father's Name</label>
+            <input type="text" name="Father Name" placeholder="Full name">
+          </div>
+          <div class="field">
+            <label>Father's Occupation</label>
+            <input type="text" name="Father Occupation" placeholder="Retired / Business…">
+          </div>
+          <div class="field">
+            <label>Spouse's Name</label>
+            <input type="text" name="Spouse Name" placeholder="Full name (if married)">
+          </div>
+          <div class="field">
+            <label>Spouse's Occupation</label>
+            <input type="text" name="Spouse Occupation" placeholder="Occupation">
+          </div>
+          <div class="field full">
+            <label>Spouse's Qualification</label>
+            <input type="text" name="Spouse Qualification" placeholder="B.Com, MBA, etc.">
+          </div>
+        </div>
+      </div>
+
+      <!-- Emergency -->
+      <div class="subsection">
+        <div class="subsection-title">Emergency Contact</div>
+        <div class="grid-3">
+          <div class="field">
+            <label>Contact Name <span class="req">*</span></label>
+            <input type="text" name="Emergency Contact Name" required>
+          </div>
+          <div class="field">
+            <label>Relationship</label>
+            <input type="text" name="Emergency Contact Relation" placeholder="Father / Spouse…">
+          </div>
+          <div class="field">
+            <label>Phone Number</label>
+            <input type="tel" name="Emergency Contact Phone">
+          </div>
+          <div class="field full">
+            <label>Address</label>
+            <input type="text" name="Emergency Contact Address" placeholder="Full address">
+          </div>
+        </div>
+      </div>
+
+      <!-- Misc -->
+      <div class="subsection">
+        <div class="subsection-title">Additional Information</div>
+        <div class="field" style="margin-bottom:16px;">
+          <label>Hobbies / Extracurricular Activities</label>
+          <textarea name="Hobbies" rows="2" placeholder="Reading, cricket, photography…"></textarea>
+        </div>
+        <div class="subsection-title" style="margin-top:0">Languages</div>
+        <div id="lang-rows">
+          <div class="repeat-row grid-4" style="grid-template-columns:2fr 1fr 1fr 1fr;">
+            <div class="field"><label>Language</label><input type="text" name="Language 1" placeholder="English"></div>
+            <div class="field"><label>Speak</label><select name="Lang1 Speak"><option>Fluent</option><option>Good</option><option>Basic</option></select></div>
+            <div class="field"><label>Read</label><select name="Lang1 Read"><option>Fluent</option><option>Good</option><option>Basic</option><option>No</option></select></div>
+            <div class="field"><label>Write</label><select name="Lang1 Write"><option>Fluent</option><option>Good</option><option>Basic</option><option>No</option></select></div>
+          </div>
+        </div>
+        <button type="button" class="add-btn" onclick="addLanguage()">+ Add Language</button>
+
+        <div class="field" style="margin-top:20px;">
+          <label>Do you have any relative in Energize / Group? Give details & relationship.</label>
+          <textarea name="Relative in Company" rows="2" placeholder="Name, Department, Relationship (or write 'No')"></textarea>
+        </div>
+        <div class="grid-2" style="margin-top:16px;">
+          <div class="field">
+            <label>Previously employed in Energize / Group?</label>
+            <div class="radio-group">
+              <label class="radio-item"><input type="radio" name="Previously Employed" value="Yes"> Yes</label>
+              <label class="radio-item"><input type="radio" name="Previously Employed" value="No" checked> No</label>
+            </div>
+          </div>
+          <div class="field">
+            <label>Ever interviewed for a post here? When & which position?</label>
+            <input type="text" name="Previous Interview" placeholder="Year and position or 'No'">
+          </div>
+        </div>
+        <div class="field" style="margin-top:16px;">
+          <label>Health History — Any medical conditions?</label>
+          <textarea name="Health History" rows="2" placeholder="Mention any chronic illness, disability, or 'None'"></textarea>
+        </div>
+      </div>
+
+      <div class="nav-bar">
+        <div></div>
+        <button type="button" class="btn-next" onclick="goTo(2)">Next: Education →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════
+       STEP 2 — EDUCATION
+  ════════════════════════════════════ -->
+  <div class="section-card" id="step-2">
+    <div class="card-header">
+      <div class="card-header-icon">🎓</div>
+      <div>
+        <h2>Educational Background</h2>
+        <p>Academic qualifications, training & professional memberships</p>
+      </div>
+    </div>
+    <div class="card-body">
+
+      <div class="subsection-title">Academic Qualifications (SSC onwards)</div>
+      <div id="edu-rows">
+        <div class="repeat-row">
+          <div class="grid-4">
+            <div class="field"><label>Examination / Degree</label><input type="text" name="Exam 1" placeholder="S.S.C / H.S.C / B.Com…"></div>
+            <div class="field"><label>Institute / Board / University</label><input type="text" name="Institute 1" placeholder="Mumbai University"></div>
+            <div class="field"><label>Year of Passing</label><input type="number" name="Year 1" placeholder="2018" min="1970" max="2030"></div>
+            <div class="field"><label>Main Subjects</label><input type="text" name="Subjects 1" placeholder="Maths, Science"></div>
+          </div>
+          <div class="grid-2" style="margin-top:12px;">
+            <div class="field"><label>Percentage / CGPA</label><input type="text" name="Percent 1" placeholder="75% / 8.2 CGPA"></div>
+          </div>
+        </div>
+      </div>
+      <button type="button" class="add-btn" onclick="addEducation()">+ Add Qualification</button>
+
+      <div class="subsection">
+        <div class="subsection-title">Other Academic Achievements</div>
+        <textarea name="Academic Achievements" rows="3" placeholder="Awards, distinctions, rank holders, scholarships…"></textarea>
+      </div>
+
+      <div class="subsection">
+        <div class="subsection-title">Membership of Professional Societies / Bodies</div>
+        <textarea name="Professional Memberships" rows="2" placeholder="ICAI, ICSI, Bar Council, IEEE, etc."></textarea>
+      </div>
+
+      <div class="subsection">
+        <div class="subsection-title">Practical Training</div>
+        <div id="training-rows">
+          <div class="repeat-row grid-4">
+            <div class="field"><label>Organisation</label><input type="text" name="Training Org 1" placeholder="Company / Institution"></div>
+            <div class="field"><label>From (MM/YY)</label><input type="text" name="Training From 1" placeholder="06/2019"></div>
+            <div class="field"><label>To (MM/YY)</label><input type="text" name="Training To 1" placeholder="12/2019"></div>
+            <div class="field"><label>Details of Training</label><input type="text" name="Training Details 1" placeholder="SAP, Six Sigma…"></div>
+          </div>
+        </div>
+        <button type="button" class="add-btn" onclick="addTraining()">+ Add Training</button>
+      </div>
+
+      <div class="nav-bar">
+        <button type="button" class="btn-prev" onclick="goTo(1)">← Previous</button>
+        <button type="button" class="btn-next" onclick="goTo(3)">Next: Employment →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════
+       STEP 3 — EMPLOYMENT HISTORY
+  ════════════════════════════════════ -->
+  <div class="section-card" id="step-3">
+    <div class="card-header">
+      <div class="card-header-icon">💼</div>
+      <div>
+        <h2>Employment History</h2>
+        <p>Begin with present / most recent employer</p>
+      </div>
+    </div>
+    <div class="card-body">
+
+      <div id="emp-rows">
+        <div class="repeat-row" style="counter-increment:emp;">
+          <div class="subsection-title" style="border:none;padding:0;margin-bottom:14px;">Employer (a) — Current / Most Recent</div>
+          <div class="grid-2">
+            <div class="field"><label>Organisation Name</label><input type="text" name="Employer 1 Name" placeholder="Company Pvt. Ltd."></div>
+            <div class="field"><label>Designation / Level</label><input type="text" name="Employer 1 Designation" placeholder="Sales Manager / L3"></div>
+            <div class="field"><label>From (MM/YY)</label><input type="text" name="Employer 1 From" placeholder="03/2021"></div>
+            <div class="field"><label>To (MM/YY)</label><input type="text" name="Employer 1 To" placeholder="Present"></div>
+            <div class="field"><label>Last Drawn Gross Salary (p.m.)</label><input type="text" name="Employer 1 Salary" placeholder="₹ 45,000"></div>
+            <div class="field"><label>Reasons for Seeking Change</label><input type="text" name="Employer 1 Reason" placeholder="Growth opportunity"></div>
+          </div>
+        </div>
+      </div>
+      <button type="button" class="add-btn" onclick="addEmployer()">+ Add Previous Employer</button>
+
+      <div class="field" style="margin-top:24px;">
+        <label>Total Experience (in years)</label>
+        <input type="text" name="Total Experience" placeholder="e.g. 5 years 3 months" style="max-width:260px;">
+      </div>
+
+      <div class="nav-bar">
+        <button type="button" class="btn-prev" onclick="goTo(2)">← Previous</button>
+        <button type="button" class="btn-next" onclick="goTo(4)">Next: Compensation →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════
+       STEP 4 — COMPENSATION
+  ════════════════════════════════════ -->
+  <div class="section-card" id="step-4">
+    <div class="card-header">
+      <div class="card-header-icon">💰</div>
+      <div>
+        <h2>Compensation Details</h2>
+        <p>Current emoluments and salary expectations</p>
+      </div>
+    </div>
+    <div class="card-body">
+
+      <div class="subsection-title">Present Emoluments (₹ Per Month)</div>
+      <div class="salary-grid">
+        <div class="salary-item"><label>Basic</label><input type="text" name="Sal Basic" placeholder="0"></div>
+        <div class="salary-item"><label>Lunch Allowance</label><input type="text" name="Sal Lunch" placeholder="0"></div>
+        <div class="salary-item"><label>D.A.</label><input type="text" name="Sal DA" placeholder="0"></div>
+        <div class="salary-item"><label>Entertainment</label><input type="text" name="Sal Entertainment" placeholder="0"></div>
+        <div class="salary-item"><label>H.R.A.</label><input type="text" name="Sal HRA" placeholder="0"></div>
+        <div class="salary-item"><label>Furnishing</label><input type="text" name="Sal Furnishing" placeholder="0"></div>
+        <div class="salary-item"><label>Conveyance</label><input type="text" name="Sal Conveyance" placeholder="0"></div>
+        <div class="salary-item"><label>Other Allowance</label><input type="text" name="Sal Other" placeholder="Specify"></div>
+        <div class="salary-item"><label>Education Allowance</label><input type="text" name="Sal Education" placeholder="0"></div>
+        <div class="salary-item"><label>LTA</label><input type="text" name="Sal LTA" placeholder="0"></div>
+        <div class="salary-item"><label>Medical</label><input type="text" name="Sal Medical" placeholder="0"></div>
+        <div class="salary-item"><label>Provident Fund (Monthly)</label><input type="text" name="Sal PF" placeholder="0"></div>
+        <div class="salary-item"><label>Superannuation</label><input type="text" name="Sal Superannuation" placeholder="0"></div>
+      </div>
+
+      <div class="grid-2" style="margin-top:20px;">
+        <div class="field">
+          <label>Gross Total (₹ / Month)</label>
+          <input type="text" name="Sal Gross Monthly" placeholder="e.g. 55,000">
+        </div>
+        <div class="field">
+          <label>Annual CTC (₹)</label>
+          <input type="text" name="Sal Annual CTC" placeholder="e.g. 7,20,000">
+        </div>
+      </div>
+
+      <div class="field" style="margin-top:16px;">
+        <label>Other non-quantifiable perks (if any)</label>
+        <textarea name="Other Perks" rows="2" placeholder="Company car, club membership, stock options…"></textarea>
+      </div>
+
+      <p class="hint" style="margin-top:4px;">Please attach a copy of your last salary slip at the time of interview.</p>
+
+      <div class="subsection">
+        <div class="subsection-title">Expectations</div>
+        <div class="grid-2">
+          <div class="field">
+            <label>Expected Salary & Perks</label>
+            <input type="text" name="Expected Salary" placeholder="₹ / month or CTC p.a.">
+          </div>
+          <div class="field">
+            <label>If selected, when can you join?</label>
+            <input type="text" name="Joining Notice Period" placeholder="Immediately / 30 days / Date">
+          </div>
+          <div class="field full">
+            <label>Any other relevant information you would like to share</label>
+            <textarea name="Additional Information" rows="3" placeholder="Achievements, certifications, special skills, or anything else relevant…"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="nav-bar">
+        <button type="button" class="btn-prev" onclick="goTo(3)">← Previous</button>
+        <button type="button" class="btn-next" onclick="goTo(5)">Next: References →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════
+       STEP 5 — REFERENCES & SUBMIT
+  ════════════════════════════════════ -->
+  <div class="section-card" id="step-5">
+    <div class="card-header">
+      <div class="card-header-icon">🤝</div>
+      <div>
+        <h2>References & Declaration</h2>
+        <p>Professional references and applicant declaration</p>
+      </div>
+    </div>
+    <div class="card-body">
+
+      <div class="subsection-title">References (must have worked with you professionally)</div>
+      <div class="grid-2">
+        <div class="field">
+          <label>Reference (a) — Name</label>
+          <input type="text" name="Ref A Name" placeholder="Full name">
+        </div>
+        <div class="field">
+          <label>Reference (a) — Contact Details</label>
+          <input type="text" name="Ref A Contact" placeholder="Phone / Email / Designation">
+        </div>
+        <div class="field">
+          <label>Reference (b) — Name</label>
+          <input type="text" name="Ref B Name" placeholder="Full name">
+        </div>
+        <div class="field">
+          <label>Reference (b) — Contact Details</label>
+          <input type="text" name="Ref B Contact" placeholder="Phone / Email / Designation">
+        </div>
+        <div class="field full">
+          <label>May we seek their views without your prior approval?</label>
+          <div class="radio-group">
+            <label class="radio-item"><input type="radio" name="Reference Prior Approval" value="Yes"> Yes</label>
+            <label class="radio-item"><input type="radio" name="Reference Prior Approval" value="No"> No — I will inform them first</label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Declaration -->
+      <div class="subsection">
+        <div class="subsection-title">Declaration</div>
+        <div style="background:var(--green-pale); border:1px solid var(--green-mid); border-radius:10px; padding:18px 20px; font-size:0.87rem; color:var(--muted); line-height:1.8; margin-bottom:20px;">
+          I certify that the particulars given above, to the best of my knowledge and belief, are correct. I understand that any false or misleading information or significant omissions may disqualify me from employment consideration or, if employed, may result in my dismissal.
+        </div>
+        <div class="check-group">
+          <label class="check-item">
+            <input type="checkbox" name="Declaration" value="agreed" required>
+            I agree to the above declaration and confirm all information provided is accurate.
+          </label>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-top:20px;">
+        <div class="field">
+          <label>Date <span class="req">*</span></label>
+          <input type="date" name="Declaration Date" required id="decl-date">
+        </div>
+        <div class="field">
+          <label>Full Name (as signature) <span class="req">*</span></label>
+          <input type="text" name="Signature Name" placeholder="Your full name" required>
+        </div>
+      </div>
+
+      <div class="nav-bar">
+        <button type="button" class="btn-prev" onclick="goTo(4)">← Previous</button>
+        <button type="submit" class="btn-submit" onclick="handleSubmit(event)">Submit Application ✓</button>
+      </div>
+    </div>
+  </div>
+
+</form>
+
+<!-- SUCCESS -->
+<div class="success-screen" id="success">
+  <div class="success-icon">✓</div>
+  <h2>Application Submitted!</h2>
+  <p>Thank you for applying to <strong>Energize</strong>.<br>
+  Our HR team will review your application and get back to you shortly.<br>
+  Please check your email for a confirmation.</p>
+</div>
+
+</main>
+
+<script>
+  // Generate a simple ref ID
+  document.getElementById('ref-id').textContent = 'APP' + Date.now().toString().slice(-6);
+
+  // Set today's date on declaration
+  document.getElementById('decl-date').value = new Date().toISOString().split('T')[0];
+
+  // ── NAVIGATION ──
+  let currentStep = 1;
+  const totalSteps = 5;
+
+  function goTo(step) {
+    document.getElementById('step-' + currentStep).classList.remove('active');
+    document.getElementById('tab-' + currentStep).classList.remove('active');
+    document.getElementById('tab-' + currentStep).classList.add('done');
+    currentStep = step;
+    document.getElementById('step-' + currentStep).classList.add('active');
+    document.getElementById('tab-' + currentStep).classList.remove('done');
+    document.getElementById('tab-' + currentStep).classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // ── PHOTO PREVIEW ──
+  function previewPhoto(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const preview = document.getElementById('photo-preview');
+      preview.innerHTML = `<img src="${ev.target.result}" alt="Photo">`;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  // ── ADD LANGUAGE ──
+  let langCount = 1;
+  function addLanguage() {
+    langCount++;
+    const n = langCount;
+    const row = document.createElement('div');
+    row.className = 'repeat-row grid-4';
+    row.style.gridTemplateColumns = '2fr 1fr 1fr 1fr';
+    row.innerHTML = `
+      <button type="button" class="remove-btn" onclick="this.parentElement.remove()">✕</button>
+      <div class="field"><label>Language</label><input type="text" name="Language ${n}" placeholder="Hindi / Marathi…"></div>
+      <div class="field"><label>Speak</label><select name="Lang${n} Speak"><option>Fluent</option><option>Good</option><option>Basic</option></select></div>
+      <div class="field"><label>Read</label><select name="Lang${n} Read"><option>Fluent</option><option>Good</option><option>Basic</option><option>No</option></select></div>
+      <div class="field"><label>Write</label><select name="Lang${n} Write"><option>Fluent</option><option>Good</option><option>Basic</option><option>No</option></select></div>`;
+    document.getElementById('lang-rows').appendChild(row);
+  }
+
+  // ── ADD EDUCATION ──
+  let eduCount = 1;
+  function addEducation() {
+    eduCount++;
+    const n = eduCount;
+    const row = document.createElement('div');
+    row.className = 'repeat-row';
+    row.innerHTML = `
+      <button type="button" class="remove-btn" onclick="this.parentElement.remove()">✕</button>
+      <div class="grid-4">
+        <div class="field"><label>Examination / Degree</label><input type="text" name="Exam ${n}" placeholder="B.Com / MBA…"></div>
+        <div class="field"><label>Institute / Board / University</label><input type="text" name="Institute ${n}"></div>
+        <div class="field"><label>Year of Passing</label><input type="number" name="Year ${n}" placeholder="2020" min="1970" max="2030"></div>
+        <div class="field"><label>Main Subjects</label><input type="text" name="Subjects ${n}"></div>
+      </div>
+      <div class="grid-2" style="margin-top:12px;">
+        <div class="field"><label>Percentage / CGPA</label><input type="text" name="Percent ${n}"></div>
+      </div>`;
+    document.getElementById('edu-rows').appendChild(row);
+  }
+
+  // ── ADD TRAINING ──
+  let trainCount = 1;
+  function addTraining() {
+    trainCount++;
+    const n = trainCount;
+    const row = document.createElement('div');
+    row.className = 'repeat-row grid-4';
+    row.innerHTML = `
+      <button type="button" class="remove-btn" onclick="this.parentElement.remove()">✕</button>
+      <div class="field"><label>Organisation</label><input type="text" name="Training Org ${n}"></div>
+      <div class="field"><label>From (MM/YY)</label><input type="text" name="Training From ${n}"></div>
+      <div class="field"><label>To (MM/YY)</label><input type="text" name="Training To ${n}"></div>
+      <div class="field"><label>Details</label><input type="text" name="Training Details ${n}"></div>`;
+    document.getElementById('training-rows').appendChild(row);
+  }
+
+  // ── ADD EMPLOYER ──
+  const empLabels = ['(a) Current','(b)','(c)','(d)','(e)'];
+  let empCount = 1;
+  function addEmployer() {
+    empCount++;
+    const n = empCount;
+    const label = empLabels[n-1] || `(${n})`;
+    const row = document.createElement('div');
+    row.className = 'repeat-row';
+    row.innerHTML = `
+      <button type="button" class="remove-btn" onclick="this.parentElement.remove()">✕</button>
+      <div class="subsection-title" style="border:none;padding:0;margin-bottom:14px;">Employer ${label}</div>
+      <div class="grid-2">
+        <div class="field"><label>Organisation Name</label><input type="text" name="Employer ${n} Name"></div>
+        <div class="field"><label>Designation / Level</label><input type="text" name="Employer ${n} Designation"></div>
+        <div class="field"><label>From (MM/YY)</label><input type="text" name="Employer ${n} From"></div>
+        <div class="field"><label>To (MM/YY)</label><input type="text" name="Employer ${n} To"></div>
+        <div class="field"><label>Last Drawn Gross Salary (p.m.)</label><input type="text" name="Employer ${n} Salary"></div>
+        <div class="field"><label>Reasons for Leaving / Seeking Change</label><input type="text" name="Employer ${n} Reason"></div>
+      </div>`;
+    document.getElementById('emp-rows').appendChild(row);
+  }
+
+  // ── SUBMIT ──
+  function handleSubmit(e) {
+    const form = document.getElementById('app-form');
+    if (!form.checkValidity()) return;
+    e.preventDefault();
+
+    const btn = document.querySelector('.btn-submit');
+    btn.textContent = 'Submitting…';
+    btn.disabled = true;
+
+    const formData = new FormData(form);
+
+    fetch('https://api.web3forms.com/submit', {
+      method: 'POST',
+      body: formData
+    })
+    .then(res => res.json())
+    .then(data => {
+      if (data.success) {
+        document.getElementById('step-5').classList.remove('active');
+        document.getElementById('success').classList.add('active');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        alert('Submission failed. Please try again or contact HR directly.');
+        btn.textContent = 'Submit Application ✓';
+        btn.disabled = false;
+      }
+    })
+    .catch(() => {
+      alert('Network error. Please check your connection and try again.');
+      btn.textContent = 'Submit Application ✓';
+      btn.disabled = false;
+    });
+  }
+</script>
+
+</body>
+</html>
